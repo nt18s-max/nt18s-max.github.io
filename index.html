@@ -60,24 +60,32 @@
       : 'لم نستطع معرفة معمارية جهازك؛ جرّب هذه، وإن لم تثبّت فاستعمل النسخة الأخرى.';
     var o = document.getElementById('other');
     o.href = BASE + other + '.apk';
-    o.textContent = 'نسخة ' + NAMES[other];
+    o.textContent = 'فشل التثبيت؟ جرّب نسخة ' + NAMES[other];
     o.style.display = 'inline';
   }
+  // The phone's CPU can be 64-bit while its Android runs 32-bit (e.g. Redmi 9A): only the
+  // 32-bit APK installs there. userAgentData reports the CPU, not the system, so the browser's own
+  // platform string ("Linux armv8l" = 32-bit system, "Linux aarch64" = 64-bit) is trusted first.
   function fromPlatform() {
-    var p = (navigator.platform || '') + ' ' + (navigator.userAgent || '');
-    if (/aarch64|armv81|arm64/i.test(p)) return 'arm64-v8a';
-    if (/armv7|armv8l|armv6/i.test(p)) return 'armeabi-v7a';
+    var plat = navigator.platform || '';
+    if (/armv7|armv8l|armv6|\barm\b/i.test(plat)) return 'armeabi-v7a';
+    if (/aarch64|armv81|arm64/i.test(plat)) return 'arm64-v8a';
+    var ua = navigator.userAgent || '';
+    if (/armv7|armv8l/i.test(ua)) return 'armeabi-v7a';
+    if (/aarch64|arm64/i.test(ua)) return 'arm64-v8a';
     return null;
   }
   if (/Android/i.test(navigator.userAgent || '')) {
     var done = function (abi) { show(abi || 'arm64-v8a', !!abi); };
-    if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+    var plat = fromPlatform();
+    if (plat) done(plat);
+    else if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
       navigator.userAgentData.getHighEntropyValues(['architecture', 'bitness']).then(function (v) {
         var a = String(v.architecture || '').toLowerCase();
         if (a === 'arm') done(String(v.bitness) === '64' ? 'arm64-v8a' : 'armeabi-v7a');
-        else done(fromPlatform());
-      }, function () { done(fromPlatform()); });
-    } else done(fromPlatform());
+        else done(null);
+      }, function () { done(null); });
+    } else done(null);
   }
 </script>
 </body>
