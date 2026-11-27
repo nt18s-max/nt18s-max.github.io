@@ -8,7 +8,7 @@
   body{font-family:system-ui,sans-serif;background:#0f1115;color:#e8e8e8;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
   main{max-width:360px;padding:24px}
   a.btn{display:block;margin:10px 0;padding:14px;border-radius:12px;text-decoration:none;font-weight:bold}
-  .p{background:#3b82f6;color:#fff}.s{border:1px solid #444;color:#ddd}
+  .p{background:#3b82f6;color:#fff}.s{border:1px solid #444;color:#ddd}.t{background:#229ed9;color:#fff}
   small{color:#999;word-break:break-all}
 </style>
 </head>
@@ -17,6 +17,7 @@
   <h2>Sentry</h2>
   <p id="msg">تطبيق Sentry</p>
   <a class="btn p" id="open" href="#">فتح في التطبيق</a>
+  <a class="btn t" id="tg" href="#" style="display:none">استلام عبر تيليجرام</a>
   <a class="btn s" id="dl" href="https://github.com/nt18s-max/Sentry-app-updates/releases/latest">تحميل التطبيق</a>
   <p id="arch" style="font-size:12px;color:#aaa;margin:0 0 8px"></p>
   <a id="other" href="#" style="font-size:12px;color:#8ab4ff;display:none">نسخة أخرى لمعمارية مختلفة</a>
@@ -39,6 +40,15 @@
     openApp('intent://open#Intent;scheme=sentry;S.browser_fallback_url=' + encodeURIComponent(back) + ';end');
   } else {
     document.getElementById('code').textContent = m[2];
+    // "Receive via Telegram": only for a link that carries a voucher code (the bot reads /start v_<code>).
+    // Bot username: change BOT_USERNAME below, or pass ?b=<username> on the link.
+    if (m[1] === 'v') {
+      var BOT_USERNAME = 'AmanBot';
+      var qb = (location.search.match(/[?&]b=([A-Za-z0-9_]{3,64})/) || [])[1];
+      var tg = document.getElementById('tg');
+      tg.href = 'https://t.me/' + (qb || BOT_USERNAME) + '?start=v_' + m[2];
+      tg.style.display = 'block';
+    }
     // No `package=` on purpose: with it, a phone that lacks the app is sent to Google Play.
     // Without it, an unhandled link falls back to THIS page (S.browser_fallback_url) instead.
     openApp('intent://l/' + m[1] + '/' + m[2] + '#Intent;scheme=sentry;S.browser_fallback_url=' +
